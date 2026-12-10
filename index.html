@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emoş'a Özel 🎄</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#285d50,#071f23 80%);color:#fff8e7;font:17px system-ui;text-align:center;min-height:100vh}
+main{max-width:480px;margin:auto;padding:20px}
+h1{font-family:Georgia;font-size:29px}
+button{display:block;width:100%;padding:16px;margin:12px 0;border:1px solid #ffffff40;border-radius:15px;background:#ffffff12;color:inherit;font:inherit;cursor:pointer}
+button.primary{background:#a52d42;border:0;font-weight:bold}
+#tree{width:210px;height:230px;margin:auto}
+#panel{background:#ffffff0b;border:1px solid #ffffff20;border-radius:22px;padding:18px}
+small{color:#e8d3a5}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-20px;animation:fall linear infinite;color:white;opacity:.6}
+@keyframes fall{to{transform:translateY(110vh)}}
+p{line-height:1.6}
+.animals{font-size:60px}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<main>
+<small>ALPİ ♡ EMOŞ · YILBAŞI 2027</small>
+<h1>Alpi'yi ne kadar tanıyorsun?</h1>
+<svg id="tree" viewBox="0 0 220 240">
+<path d="M100 202h20v30h-20" fill="#916044"/>
+<path d="M110 20L55 100h24L35 155h32L12 210h196l-55-55h32l-44-55h24Z" fill="#287c55" stroke="#65a67a" stroke-width="2"/>
+<g id="orn"></g>
+<text x="110" y="30" text-anchor="middle" font-size="34" fill="#f8d66c">★</text>
+</svg>
+<div id="panel"></div>
+</main>
+<script>
+const qs=[
+["Alpi'nin en sevdiği yemek hangisidir?",["Pizza","İskender"],1],
+["Alpi'nin en büyük hayali nedir?",["Emoş'la huzurlu bir hayat kurmak","Çok zengin olmak"],0],
+["Alpi en çok neye sinir olur?",["Anlaşılmamaya","Yalan söylenmesine"],0],
+["Emoş'un hangi hareketi Alpi'yi eritir?",["Sarılması","Durduk yere öpmesi"],1],
+["Alpi'nin en sık kullandığı hitap hangisidir?",["Emoş","Aşkım"],0],
+["Alpi, Emoş'un yanında en çok ne olmak ister?",["Sadece sevgilisi","Sevgilisi, arkadaşı ve güvenli limanı"],1],
+["Emoş, Alpi'ye trip attığında Alpi ne yapar?",["O da trip atar","Gönlünü alır"],0],
+["Alpi'nin en kötü huyu nedir?",["İnatçılık","Fazla düşünmek"],1],
+["Alpi'nin hayalindeki araba hangisidir?",["Porsche 911","Mercedes G-Class"],0],
+["Alpi üzgün olduğunda Emoş'tan ne bekler?",["Onu güldürmesini","Sımsıkı sarılmasını"],1],
+["Emoş ve Alpi birer hayvan olsaydı hangileri olurlardı?",["Su samuru ve kapibara","Panda ve koala"],0],
+["Emoş ne yaparsa Alpi daha çok kıskanır?",["Mesajlarına geç dönerse","Başka bir erkekten bahsederse"],1],
+["Alpi bir milyon dolar kazansa ilk ne yapar?",["Yatırım yapar","Emoş'la tatile çıkar"],1],
+["Alpi için mükemmel bir pazar günü nasıldır?",["Emoş'la bütün gün yatmak","Emoş'la gezmek"],0],
+["Alpi, Emoş'u ne kadar seviyor?",["Sonsuz","Evrendeki her şeyden daha çok"],1]
+];
+
+let answers=[];
+try{
+answers=JSON.parse(localStorage.getItem("emos-quiz-v2")||"[]");
+if(!Array.isArray(answers)||answers.length>15||answers.some(x=>x!==0&&x!==1))answers=[];
+}catch(e){answers=[]}
+
+let i=0,score=0;
+const p=document.querySelector('#panel');
+const orn=document.querySelector('#orn');
+const pos=[[110,57],[89,85],[130,88],[110,112],[73,128],[145,129],[95,150],[126,153],[52,179],[80,185],[110,181],[140,185],[168,180],[65,200],[155,200]];
+
+function decorate(){
+let [x,y]=pos[i];
+orn.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="7" fill="${['#ed6675','#f8d66c','#f7f0df'][i%3]}"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="white" opacity=".7"/>`);
+}
+
+function next(){
+if(i===15){finish();return}
+let q=qs[i];
+p.innerHTML=`<small>SORU ${i+1} / 15</small><h2 style="font-size:21px">${q[0]}</h2>`;
+q[1].forEach((s,j)=>{
+let b=document.createElement('button');
+b.textContent=s;
+b.onclick=()=>{
+p.querySelectorAll('button').forEach(el=>el.disabled=true);
+answers.push(j);
+try{
+localStorage.setItem("emos-quiz-v2",JSON.stringify(answers));
+}catch(e){}
+if(j===q[2]||i===14)score++;
+decorate();
+i++;
+next();
+};
+p.append(b);
+});
+}
+
+function finish(){
+let t=score<=5?
+'Emoş Hanım, siz kimin sevgilisisiniz? Alpi küstü.':
+score<=8?
+'İlişkimiz incelemeye alınmıştır.':
+score<=11?
+'Fena değil ama telafi öpücükleri gerekiyor.':
+score<=14?
+'Aferin benim güzel su samuruma.':
+'Alpi’nin ruh eşi, kapibara kraliçesi 👑';
+
+p.innerHTML=`
+<div class="animals">🦦 💋 ❤️</div>
+<h2>${score}/15 · %${Math.round(score/15*100)}</h2>
+<p>${t}</p>
+<p>Cloudfunz’daki 5 doğrunu unutmadık. 😂</p>
+<details>
+<summary>Yanlış cevaplarım</summary>
+${qs.map((q,k)=>k!==14&&answers[k]!==q[2]?
+`<p>${k+1}. ${q[0]}<br>Senin cevabın: ${q[1][answers[k]]}<br>Doğru cevap: ${q[1][q[2]]}</p>`:"").join("")||"Hiç yanlışın yok!"}
+</details>
+<button class="primary" onclick="gift()">🎁 Gizli hediyeni aç</button>`;
+}
+
+function gift(){
+p.innerHTML=`
+<h2>Benim güzel Emoş'um ❤️</h2>
+<p>Seni evrendeki her şeyden daha çok seviyorum.</p>
+<p>Ama bu sınavdan düşük aldıysan sevgime güvenip konuyu kapatamazsın. Yanlış cevaplarının hesabını sarılarak ve öperek vereceksin.</p>
+<p>Cloudfunz’daki 5 doğrunu da unutmadım. 😂</p>
+<p>Senin kapibaran, Alpi. ❤️</p>`;
+}
+
+p.innerHTML=`
+<p>Emoş Hanım, büyük sınava hoş geldiniz!</p>
+<p>15 soru, 15 süs ve sonunda sadece sana özel bir sürpriz.</p>
+<p>Bakalım bu sefer 5'i geçebilecek misin?</p>
+<button class="primary" onclick="next()">🎄 Teste başla</button>`;
+
+if(answers.length){
+for(i=0;i<answers.length;i++){
+if(answers[i]===qs[i][2]||i===14)score++;
+decorate();
+}
+next();
+}
+
+for(let n=0;n<30;n++){
+let f=document.createElement('span');
+f.className='flake';
+f.textContent='❄';
+f.style.cssText=`left:${Math.random()*100}%;animation-duration:${5+Math.random()*8}s;animation-delay:-${Math.random()*10}s;font-size:${8+Math.random()*12}px`;
+document.querySelector('#snow').append(f);
+}
+</script>
+</body>
+</html>
